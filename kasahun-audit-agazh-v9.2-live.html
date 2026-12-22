@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1d3a" />
+  <title>ካሳሁን ኦዲት አጋዥ v9.2 — Live Kasahun Camera</title>
+  <style>
+    :root {
+      --navy: #0b1d3a;
+      --navy-light: #16315e;
+      --gold: #d4af37;
+      --gold-soft: #f5e6b3;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #5a6577;
+      --border: #dce2ec;
+      --open: #b91c1c;
+      --open-bg: #fee2e2;
+      --closed: #15803d;
+      --closed-bg: #dcfce7;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Ethiopic", "Nyala", "Ebrima", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .topbar strong { font-size: 15px; color: var(--gold); }
+    .lang-group { display: flex; gap: 6px; }
+    .lang-btn {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 18px 16px;
+      text-align: center;
+    }
+    .hero-svg {
+      max-width: 780px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .container {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 0 14px 40px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(11,29,58,0.04);
+    }
+    h2 { margin: 0 0 10px; font-size: 18px; color: var(--navy); }
+    h3 { margin: 14px 0 8px; font-size: 15px; color: var(--navy-light); }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-right: 6px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+    .btn-danger { background: #b91c1c; color: #fff; }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-send { background: #0f766e; color: #fff; }
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .subtab-btn {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .subtab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--navy);
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-open { background: var(--open-bg); color: var(--open); }
+    .badge-closed { background: var(--closed-bg); color: var(--closed); }
+    .finding-item, .report-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfdff;
+    }
+    .finding-item.open { border-left-color: var(--open); }
+    .finding-item.closed { border-left-color: var(--closed); }
+    .hidden { display: none !important; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 22px; color: var(--navy); }
+    .report-preview {
+      white-space: pre-wrap;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    /* --- LIVE KASAHUN CAMERA (Gemini Live style) --- */
+    .lk-shell {
+      background: #081226;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      overflow: hidden;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .lk-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(11,29,58,0.95);
+      border-bottom: 1px solid rgba(212,175,55,0.4);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lk-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lk-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(239,68,68,0.18);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .lk-live-pill.on {
+      background: rgba(21,128,61,0.28);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    .lk-stage {
+      position: relative;
+      background: #020617;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .lk-stage video, .lk-stage img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      display: block;
+    }
+    .lk-overlay-status {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      background: rgba(8,18,38,0.78);
+      color: #e2e8f0;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .lk-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      background: #0b1d3a;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .lk-circle {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: #16315e;
+      color: #fff;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lk-circle.gold {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+    }
+    .lk-circle.danger {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+    .lk-circle.active {
+      background: #15803d;
+      border-color: #22c55e;
+    }
+    .lk-feed {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .lk-msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+    }
+    .lk-msg.user {
+      align-self: flex-end;
+      background: var(--navy);
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+    .lk-msg.bot {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-bottom-left-radius: 2px;
+    }
+    .lk-msg img {
+      max-width: 220px;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .lk-composer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .lk-pending {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .lk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .lk-chip img {
+      height: 36px;
+      width: 36px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    .lk-send-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .lk-send-row input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      margin: 0;
+    }
+    .chat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--navy);
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-bottom-left-radius: 2px;
+    }
+    .rec-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .audio-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #fcfdff;
+    }
+    .perm-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    @media print {
+      .topbar, .tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <strong id="topTitle">ካሳሁን ኦዲት አጋዥ | v9.2 (Live Kasahun Camera)</strong>
+  <div class="lang-group">
+    <button class="lang-btn active" data-lang="am" onclick="setLang('am')">አማርኛ</button>
+    <button class="lang-btn" data-lang="ti" onclick="setLang('ti')">ትግርኛ</button>
+    <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+  </div>
+</div>
+
+<div class="hero">
+  <svg class="hero-svg" viewBox="0 0 800 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ካሳሁን ኦዲት አጋዥ">
+    <rect x="0" y="0" width="800" height="130" rx="14" fill="#0b1d3a" stroke="#d4af37" stroke-width="2.5"/>
+    <g transform="translate(30,25)">
+      <path d="M40 5 L72 18 V48 C72 68 58 80 40 86 C22 80 8 68 8 48 V18 Z" fill="#16315e" stroke="#d4af37" stroke-width="3"/>
+      <path d="M27 46 L36 55 L54 35" fill="none" stroke="#d4af37" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="128" y="54" fill="#d4af37" font-size="30" font-weight="700" font-family="Noto Sans Ethiopic, Nyala, Ebrima, sans-serif">ካሳሁን ኦዲት አጋዥ</text>
+    <text x="128" y="84" fill="#ffffff" font-size="16" font-family="Noto Sans Ethiopic, Nyala, Ebrima, sans-serif">ካሳሁን ዘላለም ቦጋሌ — የውስጥ ክዋኔ ኦዲት ከፍተኛ ባለሞያ | ራያ ዩኒቨርሲቲ</text>
+    <text x="128" y="108" fill="#cbd5e1" font-size="13" font-family="Noto Sans Ethiopic, Nyala, Ebrima, sans-serif">ሰነድ ማውጫ • Live Kasahun Camera • ድምፅ መቅጃ • ውይይት (ካሳሁን) • ቅንብር/ሴቲንግ</text>
+  </svg>
+</div>
+
+<div class="tabs no-print">
+  <button class="tab-btn active" onclick="showTab('extractor', this)" id="t_extractor">ሰነድና ድረ-ገጽ ማውጫ</button>
+  <button class="tab-btn" onclick="showTab('live', this)" id="t_live">Live Kasahun Camera</button>
+  <button class="tab-btn" onclick="showTab('assistant', this)" id="t_assistant">ውይይት (ካሳሁን)</button>
+  <button class="tab-btn" onclick="showTab('sectors', this)" id="t_sectors">የዘርፍ ግኝቶች</button>
+  <button class="tab-btn" onclick="showTab('report', this)" id="t_report">ሙሉ ኦዲት ሪፖርት</button>
+  <button class="tab-btn" onclick="showTab('vault', this)" id="t_vault">ማስቀመጫና ፋይንደር</button>
+  <button class="tab-btn" onclick="showTab('backup', this)" id="t_backup">ክትትልና ምትኬ</button>
+  <button class="tab-btn" onclick="showTab('settings', this)" id="t_settings">ቅንብር / ሴቲንግ</button>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: EXTRACTOR -->
+  <section id="tab-extractor" class="card">
+    <h2 id="h_extractor">ሰነድና ድረ-ገጽ ማውጫ (Auto-Sector)</h2>
+    <p class="muted">ፋይል ይጫኑ ወይም ጽሁፍ ይለጥፉ። ቀን፣ የደረሰኝ ቁጥር፣ የገንዘብ መጠን እና የስራ ዘርፉን በራሱ ለይቶ ያወጣል።</p>
+    <div class="grid-2">
+      <div>
+        <label>ፋይል መጫኛ (TXT / CSV / JSON)</label>
+        <input type="file" id="docFile" accept=".txt,.csv,.json,.md" onchange="readUploadedFile(event)" />
+      </div>
+      <div>
+        <label>የድረ-ገጽ አድራሻ (URL - ማስታወሻ)</label>
+        <input type="url" id="docUrl" placeholder="https://..." />
+      </div>
+    </div>
+    <label>የሰነዱ ጽሁፍ</label>
+    <textarea id="docText" placeholder="ለምሳሌ፡ ቀን 2026-12-21 ደረሰኝ ቁጥር RV-4451 የገንዘብ መጠን 125,000 ብር eGP ግዥ..."></textarea>
+    <button class="btn btn-primary" onclick="extractDoc()">መረጃውን ለይተህ አውጣ</button>
+    <button class="btn btn-gold" onclick="routeToFinding()">ወደ ግኝት ላክ</button>
+
+    <div id="extractResult" class="report-preview hidden"></div>
+  </section>
+
+  <!-- TAB 2: LIVE KASAHUN CAMERA (Gemini Live style + Send Packet) -->
+  <section id="tab-live" class="card hidden">
+    <h2>Live Kasahun Camera — ቀጥታ ካሜራ፣ ድምፅና መላኪያ</h2>
+    <p class="muted">ልክ እንደ Live Gemini Camera፦ ካሜራውን በቀጥታ ከኦዲት አጋዥ ጋር ያገናኙ፣ <strong>ፎቶ ያንሱ</strong>፣ <strong>ድምፅ ይቅዱ</strong>፣ <strong>መልእክት ይጻፉ</strong>፣ ከዚያ በአንድ ጊዜ <strong>«ሴንድ / ላክ»</strong> ብለው ወደ ኦዲት አጋዥ (ካሳሁን) ይላኩ።</p>
+
+    <div class="lk-shell">
+      <div class="lk-header">
+        <div class="lk-title">
+          <span>Live Kasahun Camera</span>
+          <span id="lkLivePill" class="lk-live-pill"><span class="rec-dot"></span>ዝግ</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="lk-circle" onclick="switchCameraFacing()">ካሜራ ቀይር (ፊት/ኋላ)</button>
+          <button class="lk-circle" onclick="showTab('settings', document.getElementById('t_settings'))">ፈቃድ / ቅንብር</button>
+        </div>
+      </div>
+
+      <div class="lk-stage">
+        <video id="camVideo" autoplay playsinline muted class="hidden"></video>
+        <canvas id="camCanvas" class="hidden"></canvas>
+        <img id="camPreview" alt="የተነሳ ፎቶ" class="hidden" />
+        <div id="camStatus" class="lk-overlay-status">ካሜራው አልተከፈተም — «ላይቭ ካሜራ ጀምር» የሚለውን ይጫኑ።</div>
+      </div>
+
+      <div class="lk-controls">
+        <button class="lk-circle active" id="btnStartLive" onclick="startCamera(currentFacing)">ላይቭ ካሜራ ጀምር</button>
+        <button class="lk-circle gold" onclick="captureSnapshot()">ፎቶ አንሳ (Capture)</button>
+        <button class="lk-circle" id="btnLkRec" onclick="toggleLiveRecording()">ድምፅ ቅዳ</button>
+        <button class="lk-circle" onclick="startSpeechToText('lkMessage')">ንግግር-ወደ-ጽሁፍ</button>
+        <button class="lk-circle danger" onclick="stopCamera()">ካሜራ ዝጋ</button>
+      </div>
+    </div>
+
+    <!-- Pending attachments + Send bar -->
+    <div class="lk-composer">
+      <strong style="font-size:13px;color:var(--navy);">ወደ ኦዲት አጋዥ የሚላክ (ፎቶ + ድምፅ + መልእክት)</strong>
+      <div id="lkPending" class="lk-pending">
+        <span class="muted" id="lkPendingHint">እስካሁን ፎቶ ወይም ድምፅ አልተያያዘም።</span>
+      </div>
+      <div class="lk-send-row">
+        <input type="text" id="lkMessage" placeholder="መልእክት ወይም የሰነዱን ማብራሪያ እዚህ ይጻፉ..." onkeydown="if(event.key==='Enter') sendLivePacket();" />
+        <button class="btn btn-send" style="margin:0;" onclick="sendLivePacket()">ሴንድ / ላክ (Send)</button>
+        <button class="btn btn-green" style="margin:0;" onclick="addLastLiveToReport()">ወደ ሪፖርቱ ጨምር</button>
+        <button class="btn btn-outline" style="margin:0;" onclick="sendLiveToExtractor()">ወደ ሰነድ ማውጫ ላክ</button>
+      </div>
+    </div>
+
+    <h3 style="margin-top:16px;">የLive Kasahun Camera እና ኦዲት አጋዥ ቀጥታ ውይይት</h3>
+    <div id="lkFeed" class="lk-feed"></div>
+
+    <h3 style="margin-top:12px;">የተቀዱ ድምፆች</h3>
+    <div id="audioList"></div>
+  </section>
+
+  <!-- TAB 3: CONVERSATIONAL ASSISTANT (ካሳሁን) -->
+  <section id="tab-assistant" class="card hidden">
+    <h2>ውይይት ከ «ካሳሁን ኦዲት አጋዥ» ጋር</h2>
+    <p class="muted">«አንተ ማን ነህ?» ብለው ይጠይቁ። በውይይቱ መጨረሻ ላይ <strong>«ወደ ሪፖርቱ ጨምር»</strong> እስካላሉ ድረስ ወደ ሪፖርቱ ምንም ነገር አይጨምርም።</p>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <input type="text" id="chatInput" placeholder="መልእክት ይጻፉ (ለምሳሌ፡ አንተ ማን ነህ? / ወደ ሪፖርቱ ጨምር)..." style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter') sendChat();" />
+      <button class="btn btn-primary" style="margin-top:0;" onclick="sendChat()">ላክ</button>
+      <button class="btn btn-gold" style="margin-top:0;" onclick="startChatMic()">ማይክ</button>
+      <button class="btn btn-green" style="margin-top:0;" onclick="commandAddLastChatToReport()">ወደ ሪፖርቱ ጨምር</button>
+      <button class="btn btn-outline" style="margin-top:0;" onclick="clearChat()">ውይይቱን አጽዳ</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: SECTORS & FINDINGS -->
+  <section id="tab-sectors" class="card hidden">
+    <h2 id="h_sectors">የዘርፍ ግኝቶች (ክፍት እስኪመለስ)</h2>
+    <div class="subtabs" id="sectorSubtabs"></div>
+
+    <h3>አዲስ ግኝት መዝግብ — <span id="activeSectorLabel"></span></h3>
+    <div class="grid-2">
+      <div>
+        <label>የግኝቱ ርዕስ</label>
+        <input type="text" id="fTitle" placeholder="ለምሳሌ፡ የደረሰኝ ጉድለት / eGP ውል" />
+      </div>
+      <div>
+        <label>ቀን</label>
+        <input type="date" id="fDate" />
+      </div>
+      <div>
+        <label>የደረሰኝ / ሰነድ ቁጥር</label>
+        <input type="text" id="fRef" placeholder="RV / PO / INV..." />
+      </div>
+      <div>
+        <label>የገንዘብ መጠን (ብር)</label>
+        <input type="text" id="fAmount" placeholder="0.00" />
+      </div>
+    </div>
+    <label>የግኝቱ ዝርዝር መግለጫ</label>
+    <textarea id="fDetail" placeholder="ግኝቱን እዚህ ይጻፉ..."></textarea>
+    <label>የኦዲት ተደራጊ ምላሽ (ካልተሰጠ ግኝቱ «ክፍት» ሆኖ ይቆያል)</label>
+    <textarea id="fResponse" placeholder="በጽሁፍ የተሰጠ ምላሽ ካለ እዚህ ያስገቡ..."></textarea>
+    <label>የምላሽ ደብዳቤ / ሰነድ አባሪ (አማራጭ)</label>
+    <input type="file" id="fAttach" />
+    <button class="btn btn-primary" onclick="addFinding()">ግኝቱን አስቀምጥ</button>
+
+    <h3 id="sectorFindingsTitle">የዚህ ዘርፍ ግኝቶች</h3>
+    <div id="sectorFindingsList"></div>
+  </section>
+
+  <!-- TAB 5: REPORT GENERATOR -->
+  <section id="tab-report" class="card hidden">
+    <h2 id="h_report">ሙሉ ኦዲት ሪፖርት አዘጋጅ</h2>
+    <div class="grid-2">
+      <div>
+        <label>የሪፖርት ርዕስ</label>
+        <input type="text" id="rTitle" placeholder="የ2019 ዓ.ም 2ኛ ሩብ ዓመት የክዋኔ ኦዲት ሪፖርት" />
+      </div>
+      <div>
+        <label>የስራ ዘርፍ</label>
+        <select id="rSector"></select>
+      </div>
+      <div>
+        <label>የኦዲት ጊዜ</label>
+        <input type="text" id="rPeriod" placeholder="ከጥቅምት 1 - ታህሳስ 30/2019 ዓ.ም" />
+      </div>
+      <div>
+        <label>የኦዲተር አስተያየት (Opinion)</label>
+        <select id="rOpinion">
+          <option value="ያልተገደበ (Unqualified)">ያልተገደበ (Unqualified)</option>
+          <option value="የተገደበ (Qualified)">የተገደበ (Qualified)</option>
+          <option value="አሉታዊ (Adverse)">አሉታዊ (Adverse)</option>
+          <option value="አስተያየት መስጠት አይቻልም (Disclaimer)">አስተያየት መስጠት አይቻልም (Disclaimer)</option>
+        </select>
+      </div>
+    </div>
+    <label>መግቢያ</label>
+    <textarea id="rIntro"></textarea>
+    <label>የኦዲት ዓላማ</label>
+    <textarea id="rObjective"></textarea>
+    <label>የተጠቀምንበት ሰነድ</label>
+    <textarea id="rDocs"></textarea>
+    <label>የኦዲት ዘዴና ሳምፕል (Methodology & Sample)</label>
+    <textarea id="rMethod"></textarea>
+    <label>ዋና ዋና ግኝቶች</label>
+    <textarea id="rFindings"></textarea>
+    <label>የኦዲት ተደራጊ ምላሽ</label>
+    <textarea id="rResponse"></textarea>
+
+    <button class="btn btn-primary" onclick="generateReport()">ሪፖርት አዘጋጅ</button>
+    <button class="btn btn-gold" onclick="saveReportToVault()">በማስቀመጫ አስቀምጥ</button>
+    <button class="btn btn-outline" onclick="copyReport()">ኮፒ አድርግ</button>
+    <button class="btn btn-outline" onclick="window.print()">አትም / PDF</button>
+
+    <div id="reportOutput" class="report-preview hidden"></div>
+  </section>
+
+  <!-- TAB 6: VAULT & FINDER -->
+  <section id="tab-vault" class="card hidden">
+    <h2 id="h_vault">የሪፖርቶች ማስቀመጫና ፋይንደር</h2>
+    <div class="grid-2">
+      <input type="text" id="searchVault" placeholder="በርዕስ ወይም በይዘት ፈልግ..." oninput="renderVault()" />
+      <select id="filterVaultSector" onchange="renderVault()">
+        <option value="ALL">ሁሉም ዘርፎች</option>
+      </select>
+    </div>
+    <div id="vaultList" style="margin-top:12px;"></div>
+  </section>
+
+  <!-- TAB 7: FOLLOW-UP & BACKUP -->
+  <section id="tab-backup" class="card hidden">
+    <h2 id="h_backup">ክትትልና ምትኬ (kasahunAuditV9)</h2>
+    <div class="stat-row">
+      <div class="stat-box"><strong id="stTotal">0</strong><span>ጠቅላላ ግኝቶች</span></div>
+      <div class="stat-box"><strong id="stOpen" style="color:#b91c1c;">0</strong><span>ክፍት (ምላሽ ይጠበቃል)</span></div>
+      <div class="stat-box"><strong id="stClosed" style="color:#15803d;">0</strong><span>ተዘግቷል (ምላሽ ተሰጥቷል)</span></div>
+      <div class="stat-box"><strong id="stReports">0</strong><span>የተቀመጡ ሪፖርቶች</span></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="exportCSV()">ክትትል አውርድ (CSV / Excel)</button>
+    <button class="btn btn-gold" onclick="exportJSON()">ምትኬ አውርድ (JSON)</button>
+    <label class="btn btn-outline" style="margin-top:10px;">
+      ምትኬ መልስ (Import JSON)
+      <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+    </label>
+    <button class="btn btn-danger" onclick="clearAllData()">ሁሉንም አጽዳ</button>
+  </section>
+
+  <!-- TAB 8: SETTINGS & PERMISSIONS -->
+  <section id="tab-settings" class="card hidden">
+    <h2>ቅንብር / ሴቲንግ (የካሜራና ማይክ ፈቃድ)</h2>
+    <p class="muted">እዚህ ጋር የካሜራና የማይክ ፈቃድ ሁኔታን መፈተሽ እና በቀጥታ ወደ <strong>Live Kasahun Camera</strong> መሄድ ይችላሉ።</p>
+
+    <div class="perm-box">
+      <strong>የአሁኑ ሁኔታ፡</strong>
+      <div id="permStatus" class="muted" style="margin-top:6px;">ፈቃድ ለመፈተሽ «ፈቃድ ፈትሽ» የሚለውን ይጫኑ።</div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-primary" onclick="testPermissions()">ፈቃድ ፈትሽ (Test Camera &amp; Mic)</button>
+        <button class="btn btn-green" onclick="openCameraDirectly()">ወደ Live Kasahun Camera ሂድ</button>
+        <a class="btn btn-gold" href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages (HTTPS)</a>
+      </div>
+    </div>
+
+    <div class="perm-box">
+      <h3>በHP Windows 10 ላፕቶፕ (Google Chrome)</h3>
+      <ol class="muted" style="margin:6px 0 0 18px;padding:0;">
+        <li>በChrome አድራሻ መስመር ላይ <strong>chrome://settings/content</strong> ብለው ይግቡ።</li>
+        <li><strong>Camera</strong> እና <strong>Microphone</strong> ውስጥ ገብተው <strong>Allow</strong> ያድርጉ።</li>
+        <li>በWindows <strong>Start → Settings → Privacy → Camera / Microphone</strong> ላይ <strong>On</strong> መሆኑን ያረጋግጡ።</li>
+      </ol>
+    </div>
+
+    <div class="perm-box">
+      <h3>በSamsung M32 ስልክ (Android / Chrome)</h3>
+      <ol class="muted" style="margin:6px 0 0 18px;padding:0;">
+        <li>በChrome አድራሻ መስመር ግራ ያለውን አዶ ነክተው <strong>Permissions</strong> → <strong>Camera / Microphone → Allow</strong> ይበሉ።</li>
+        <li>ወይም በስልኩ <strong>Settings → Apps → Chrome → Permissions</strong> ላይ <strong>Allow</strong> ያድርጉ።</li>
+      </ol>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const STORAGE_KEY = 'kasahunAuditV9';
+  const LANG_KEY = 'kasahunAuditLang';
+
+  const SECTORS = [
+    { id: 'finance', am: 'ፋይናንስና በጀት', ti: 'ፋይናንስን በጀትን', en: 'Finance & Budget', keys: ['ብር','ደረሰኝ','rv','voucher','ፋይናንስ','በጀት','ክፍያ'] },
+    { id: 'fmis', am: 'FMIS/IFMIS', ti: 'FMIS/IFMIS', en: 'FMIS/IFMIS', keys: ['fmis','ifmis','ibex','ሌጀር','ሲስተም'] },
+    { id: 'egp', am: 'ግዥና eGP', ti: 'ዕደጋን eGP', en: 'Procurement & eGP', keys: ['egp','ግዥ','ጨረታ','po','ውል','procurement'] },
+    { id: 'property', am: 'ንብረት', ti: 'ንብረት', en: 'Property', keys: ['ንብረት','ስቶር','ሞዴል','invent','store'] },
+    { id: 'hr', am: 'የሰው ኃይል', ti: 'ሓይሊ ሰብ', en: 'HR', keys: ['ደመወዝ','ሰራተኛ','የሰው ኃይል','hr','leave','payroll'] },
+    { id: 'construction', am: 'ኮንስትራክሽን', ti: 'ኮንስትራክሽን', en: 'Construction', keys: ['ኮንስትራክሽን','ግንባታ','ቦይ','ሲሚንቶ','contract'] },
+    { id: 'clinic', am: 'ክሊኒክና መድኃኒት', ti: 'ክሊኒክን መድሓኒትን', en: 'Clinic & Pharmacy', keys: ['ክሊኒክ','መድኃኒት','clinic','pharmacy','drug'] },
+    { id: 'transport', am: 'ትራንስፖርት', ti: 'ትራንስፖርት', en: 'Transport', keys: ['ነዳጅ','መኪና','ትራንስፖርት','fuel','vehicle'] }
+  ];
+
+  const I18N = {
+    am: {
+      topTitle: 'ካሳሁን ኦዲት አጋዥ | v9.2 (Live Kasahun Camera)',
+      t_extractor: 'ሰነድና ድረ-ገጽ ማውጫ',
+      t_live: 'Live Kasahun Camera',
+      t_assistant: 'ውይይት (ካሳሁን)',
+      t_sectors: 'የዘርፍ ግኝቶች',
+      t_report: 'ሙሉ ኦዲት ሪፖርት',
+      t_vault: 'ማስቀመጫና ፋይንደር',
+      t_backup: 'ክትትልና ምትኬ',
+      t_settings: 'ቅንብር / ሴቲንግ'
+    },
+    ti: {
+      topTitle: 'ካሳሁን ኦዲት ሓጋዚ | v9.2 (Live Kasahun Camera)',
+      t_extractor: 'ሰነድን መርበብን መውጽኢ',
+      t_live: 'Live Kasahun Camera',
+      t_assistant: 'ዕላል (ካሳሁን)',
+      t_sectors: 'ግኝታት ዓውዲ',
+      t_report: 'ምሉእ ጸብጻብ ኦዲት',
+      t_vault: 'መቐመጥን መርመርን',
+      t_backup: 'ክትትልን መሐለውታን',
+      t_settings: 'ቅንብር / ሴቲንግ'
+    },
+    en: {
+      topTitle: 'Kasahun Audit Helper | v9.2 (Live Kasahun Camera)',
+      t_extractor: 'Doc & Web Extractor',
+      t_live: 'Live Kasahun Camera',
+      t_assistant: 'Chat (Kasahun)',
+      t_sectors: 'Sector Findings',
+      t_report: 'Full Audit Report',
+      t_vault: 'Vault & Finder',
+      t_backup: 'Follow-up & Backup',
+      t_settings: 'Settings'
+    }
+  };
+
+  let state = loadState();
+  let currentSector = 'finance';
+  let currentLang = safeGetItem(LANG_KEY) || 'am';
+  let lastExtracted = null;
+  let camStream = null;
+  let currentFacing = 'environment';
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+  let pendingPhoto = null;
+  let pendingAudioUrl = null;
+  let lastSentLiveText = '';
+  let chatHistory = [];
+
+  function safeGetItem(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function safeSetItem(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = safeGetItem(STORAGE_KEY) || safeGetItem('kasahunAuditV8');
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { findings: [], reports: [] };
+  }
+
+  function saveState() {
+    safeSetItem(STORAGE_KEY, JSON.stringify(state));
+    updateStats();
+  }
+
+  function setLang(lang) {
+    currentLang = lang;
+    safeSetItem(LANG_KEY, lang);
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    const dict = I18N[lang] || I18N.am;
+    Object.keys(dict).forEach(k => {
+      const el = document.getElementById(k);
+      if (el) el.textContent = dict[k];
+    });
+    renderSectorSubtabs();
+    renderSectorDropdowns();
+    renderSectorFindings();
+  }
+
+  function showTab(name, btn) {
+    document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (name === 'vault') renderVault();
+    if (name === 'backup') updateStats();
+  }
+
+  function getSectorName(id) {
+    const s = SECTORS.find(x => x.id === id) || SECTORS[0];
+    return s[currentLang] || s.am;
+  }
+
+  function renderSectorSubtabs() {
+    const wrap = document.getElementById('sectorSubtabs');
+    wrap.innerHTML = '';
+    SECTORS.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'subtab-btn' + (s.id === currentSector ? ' active' : '');
+      b.textContent = s[currentLang] || s.am;
+      b.onclick = () => { currentSector = s.id; renderSectorSubtabs(); renderSectorFindings(); };
+      wrap.appendChild(b);
+    });
+    document.getElementById('activeSectorLabel').textContent = getSectorName(currentSector);
+  }
+
+  function renderSectorDropdowns() {
+    const rSel = document.getElementById('rSector');
+    const fSel = document.getElementById('filterVaultSector');
+    rSel.innerHTML = '';
+    fSel.innerHTML = '<option value="ALL">ሁሉም ዘርፎች</option>';
+    SECTORS.forEach(s => {
+      const o1 = new Option(s[currentLang] || s.am, s.id);
+      const o2 = new Option(s[currentLang] || s.am, s.id);
+      rSel.add(o1);
+      fSel.add(o2);
+    });
+  }
+
+  // --- SETTINGS & PERMISSION TEST ---
+  async function testPermissions() {
+    const status = document.getElementById('permStatus');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'ይህ አድራሻ/ብሮውዘር ካሜራና ማይክን አይደግፍም። እባክዎ Google Chrome ላይ በHTTPS (GitHub Pages / localhost) ይክፈቱ።';
+      return;
+    }
+    status.textContent = 'ፈቃድ በመጠየቅ ላይ ነው — ብሮውዘሩ «Allow» ሲል ይጫኑ...';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      status.innerHTML = '<strong style="color:#15803d;">ተሳክቷል!</strong> ካሜራና ማይክ ፈቃድ አግኝተዋል። አሁን «ወደ Live Kasahun Camera ሂድ» የሚለውን ይጫኑ።';
+    } catch (e) {
+      status.innerHTML = '<strong style="color:#b91c1c;">ፈቃድ ተከልክሏል ወይም አልተገኘም።</strong> እባክዎ ከታች ያለውን መመሪያ ተከትለው Allow ያድርጉ፣ ወይም በHTTPS / localhost ይክፈቱ።';
+    }
+  }
+
+  function openCameraDirectly() {
+    showTab('live', document.getElementById('t_live'));
+    startCamera(currentFacing);
+  }
+
+  // --- LIVE KASAHUN CAMERA ---
+  function setLivePill(on) {
+    const pill = document.getElementById('lkLivePill');
+    if (!pill) return;
+    if (on) {
+      pill.classList.add('on');
+      pill.innerHTML = '<span class="rec-dot" style="background:#22c55e;"></span>LIVE';
+    } else {
+      pill.classList.remove('on');
+      pill.innerHTML = '<span class="rec-dot"></span>ዝግ';
+    }
+  }
+
+  async function startCamera(facing) {
+    stopCamera();
+    currentFacing = facing || 'environment';
+    const video = document.getElementById('camVideo');
+    const preview = document.getElementById('camPreview');
+    const status = document.getElementById('camStatus');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'ይህ አድራሻ ቀጥታ ካሜራን አይደግፍም። በChrome ላይ በHTTPS ወይም localhost ይክፈቱ።';
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacing }, audio: false });
+      video.srcObject = camStream;
+      video.classList.remove('hidden');
+      preview.classList.add('hidden');
+      setLivePill(true);
+      status.textContent = 'Live Kasahun Camera ክፍት ነው — «ፎቶ አንሳ»፣ «ድምፅ ቅዳ» ወይም መልእክት ጽፈው «ሴንድ / ላክ» ይጫኑ።';
+    } catch (e) {
+      setLivePill(false);
+      status.textContent = 'ካሜራ መክፈት አልተቻለም፡ «ፈቃድ / ቅንብር» የሚለውን በመጫን ፈቃድ ያረጋግጡ።';
+    }
+  }
+
+  function switchCameraFacing() {
+    currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+    startCamera(currentFacing);
+  }
+
+  function captureSnapshot() {
+    const video = document.getElementById('camVideo');
+    const canvas = document.getElementById('camCanvas');
+    const preview = document.getElementById('camPreview');
+    const status = document.getElementById('camStatus');
+    if (!camStream || !video.videoWidth) {
+      return alert('እባክዎ መጀመሪያ «ላይቭ ካሜራ ጀምር» የሚለውን ይጫኑ።');
+    }
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    pendingPhoto = canvas.toDataURL('image/png');
+    preview.src = pendingPhoto;
+    preview.classList.remove('hidden');
+    video.classList.add('hidden');
+    renderPendingAttachments();
+    status.textContent = 'ፎቶ ተይዟል — አሁን መልእክት ወይም ድምፅ ጨምረው «ሴንድ / ላክ» ይበሉ።';
+  }
+
+  function stopCamera() {
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    document.getElementById('camVideo').classList.add('hidden');
+    setLivePill(false);
+    document.getElementById('camStatus').textContent = 'ካሜራው ተዘግቷል።';
+  }
+
+  function renderPendingAttachments() {
+    const wrap = document.getElementById('lkPending');
+    wrap.innerHTML = '';
+    if (!pendingPhoto && !pendingAudioUrl) {
+      wrap.innerHTML = '<span class="muted">እስካሁን ፎቶ ወይም ድምፅ አልተያያዘም።</span>';
+      return;
+    }
+    if (pendingPhoto) {
+      const chip = document.createElement('div');
+      chip.className = 'lk-chip';
+      chip.innerHTML = '<img src="' + pendingPhoto + '" alt="photo" /><span>ፎቶ ተያይዟል</span>' +
+        '<button type="button" style="border:none;background:none;cursor:pointer;color:#b91c1c;font-weight:700;" onclick="clearPendingPhoto()">×</button>';
+      wrap.appendChild(chip);
+    }
+    if (pendingAudioUrl) {
+      const chip = document.createElement('div');
+      chip.className = 'lk-chip';
+      chip.innerHTML = '<span>ድምፅ ተያይዟል</span>' +
+        '<button type="button" style="border:none;background:none;cursor:pointer;color:#b91c1c;font-weight:700;" onclick="clearPendingAudio()">×</button>';
+      wrap.appendChild(chip);
+    }
+  }
+
+  function clearPendingPhoto() { pendingPhoto = null; renderPendingAttachments(); }
+  function clearPendingAudio() { pendingAudioUrl = null; renderPendingAttachments(); }
+
+  async function toggleLiveRecording() {
+    const btn = document.getElementById('btnLkRec');
+    if (isRecording) {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      isRecording = false;
+      btn.textContent = 'ድምፅ ቅዳ';
+      btn.classList.remove('danger');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return alert('ይህ ብሮውዘር ማይክራፎን መቅጃን አይደግፍም።');
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        pendingAudioUrl = url;
+        renderPendingAttachments();
+        const list = document.getElementById('audioList');
+        const div = document.createElement('div');
+        div.className = 'audio-item';
+        const ts = new Date().toLocaleTimeString();
+        div.innerHTML = '<strong>የተቀዳ ድምፅ (' + ts + ')</strong><audio controls src="' + url + '" style="width:100%;margin-top:6px;"></audio>' +
+          '<a class="btn btn-outline" href="' + url + '" download="audit-voice-' + Date.now() + '.webm">አውርድ (Audio)</a>';
+        list.prepend(div);
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btn.textContent = 'መቅዳት አቁም';
+      btn.classList.add('danger');
+    } catch (e) {
+      alert('ማይክራፎን መክፈት አልተቻለም፡ ፈቃድ (Permission) ያረጋግጡ።');
+    }
+  }
+
+  function addLiveFeedItem(sender, text, photoUrl, audioUrl) {
+    const feed = document.getElementById('lkFeed');
+    const div = document.createElement('div');
+    div.className = 'lk-msg ' + sender;
+    let html = '';
+    if (photoUrl) html += '<img src="' + photoUrl + '" alt="captured" />';
+    if (text) html += '<div>' + escapeHtml(text) + '</div>';
+    if (audioUrl) html += '<audio controls src="' + audioUrl + '" style="width:220px;margin-top:6px;"></audio>';
+    div.innerHTML = html;
+    feed.appendChild(div);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function sendLivePacket() {
+    const msgInput = document.getElementById('lkMessage');
+    const msg = msgInput.value.trim();
+    if (!msg && !pendingPhoto && !pendingAudioUrl) {
+      return alert('እባክዎ መጀመሪያ ፎቶ ያንሱ፣ ድምፅ ይቅዱ ወይም መልእክት ይጻፉ።');
+    }
+    const photo = pendingPhoto;
+    const audio = pendingAudioUrl;
+    const labelParts = [];
+    if (photo) labelParts.push('ፎቶ');
+    if (audio) labelParts.push('ድምፅ');
+    if (msg) labelParts.push('መልእክት');
+
+    addLiveFeedItem('user', msg || ('[የተላከ ' + labelParts.join(' + ') + ']'), photo, audio);
+
+    lastSentLiveText = (msg ? msg : '[ከLive Kasahun Camera የተላከ ' + labelParts.join(' + ') + ']');
+    // Also mirror into main assistant chat history
+    addChatMessage('user', '[Live Kasahun Camera — ' + labelParts.join(' + ') + '] ' + (msg || ''));
+
+    const botReply = 'ደርሶኛል! የተላከው (' + labelParts.join(' + ') + ') ተመዝግቧል። ' +
+      (msg ? 'መልእክት፡ «' + msg + '»። ' : '') +
+      'ይህን ወደ «ሙሉ ኦዲት ሪፖርት» ለመጨመር «ወደ ሪፖርቱ ጨምር» የሚለውን ይጫኑ።';
+    setTimeout(() => {
+      addLiveFeedItem('bot', botReply, null, null);
+      addChatMessage('bot', botReply);
+    }, 200);
+
+    msgInput.value = '';
+    pendingPhoto = null;
+    pendingAudioUrl = null;
+    renderPendingAttachments();
+  }
+
+  function addLastLiveToReport() {
+    const note = document.getElementById('lkMessage').value.trim() || lastSentLiveText;
+    if (!note) return alert('እባክዎ መጀመሪያ መልእክት ይጻፉ ወይም በ«ሴንድ / ላክ» ይላኩ።');
+    appendToReportFindings(note, 'ከLive Kasahun Camera');
+  }
+
+  function sendLiveToExtractor() {
+    const note = document.getElementById('lkMessage').value.trim() || lastSentLiveText;
+    if (!note) return alert('እባክዎ መጀመሪያ መልእክት ያስገቡ።');
+    document.getElementById('docText').value = note;
+    showTab('extractor', document.getElementById('t_extractor'));
+    extractDoc();
+  }
+
+  function initLiveFeed() {
+    const feed = document.getElementById('lkFeed');
+    if (feed && !feed.children.length) {
+      addLiveFeedItem('bot', 'ሰላም! Live Kasahun Camera ዝግጁ ነው። ፎቶ፣ ድምፅ ወይም መልእክት ጽፈው «ሴንድ / ላክ» ይበሉ።', null, null);
+    }
+  }
+
+  function appendToReportFindings(text, label) {
+    const area = document.getElementById('rFindings');
+    const prefix = area.value.trim() ? '\n\n' : '';
+    area.value += prefix + '[' + label + ' - ' + new Date().toISOString().slice(0,10) + ']\n' + text;
+    alert('ወደ «ሙሉ ኦዲት ሪፖርት» ግኝቶች ክፍል በትዕዛዝዎ ተጨምሯል።');
+  }
+
+  // --- SPEECH-TO-TEXT ---
+  function startSpeechToText(targetInputId) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      return alert('ይህ ብሮውዘር ቀጥታ ንግግር-ወደ-ጽሁፍ አይደግፍም። «ድምፅ ቅዳ» የሚለውን ይጠቀሙ።');
+    }
+    const rec = new SR();
+    rec.lang = currentLang === 'en' ? 'en-US' : 'am-ET';
+    rec.interimResults = false;
+    rec.onresult = e => {
+      const text = e.results[0][0].transcript;
+      const el = document.getElementById(targetInputId || 'lkMessage');
+      if (el) el.value = (el.value ? el.value + ' ' : '') + text;
+    };
+    rec.onerror = () => {
+      alert('ድምፅ ማወቅ አልተቻለም — እባክዎ እንደገና ይሞክሩ።');
+    };
+    rec.start();
+  }
+
+  function startChatMic() {
+    startSpeechToText('chatInput');
+  }
+
+  // --- CONVERSATIONAL ASSISTANT (ካሳሁን) ---
+  function initChat() {
+    if (chatHistory.length === 0) {
+      addChatMessage('bot', 'ሰላም! እኔ ካሳሁን ኦዲት አጋዥ ነኝ — በአጭሩ ካሳሁን ይበሉኝ። በማንኛውም የኦዲት ጉዳይ ልንወያይ እንችላለን። «ወደ ሪፖርቱ ጨምር» እስካላሉ ድረስ ወደ ሪፖርቱ ምንም ነገር አልጨምርም።');
+    }
+  }
+
+  function addChatMessage(sender, text) {
+    chatHistory.push({ sender, text });
+    const box = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = 'msg ' + sender;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addChatMessage('user', text);
+
+    const low = text.toLowerCase();
+    let reply = '';
+
+    if (low.includes('ማን ነህ') || low.includes('ስምህ') || low.includes('who are you') || low.includes('መን ኢኻ')) {
+      reply = 'እኔ «ካሳሁን ኦዲት አጋዥ» ነኝ — በአጭሩ «ካሳሁን» ብለው ሊጠሩኝ ይችላሉ። ለራያ ዩኒቨርሲቲ የውስጥ ክዋኔ ኦዲት ሥራ የተዘጋጀሁ የዲጂታል ኦዲት አጋዥ ነኝ።';
+    } else if (low.includes('ወደ ሪፖርቱ ጨምር') || low.includes('ሪፖርቱ ጨምር') || low.includes('add to report')) {
+      commandAddLastChatToReport();
+      reply = 'እሺ! ያዘዙኝን የውይይት ነጥብ ወደ «ሙሉ ኦዲት ሪፖርት» ግኝቶች ክፍል ጨምሬዋለሁ።';
+    } else if (low.includes('ካሜራ') || low.includes('ስካነር') || low.includes('camera')) {
+      reply = '«Live Kasahun Camera» ትር ላይ በመግባት ፎቶ፣ ድምፅ እና መልእክት በአንድ ጊዜ «ሴንድ / ላክ» ማለት ይችላሉ።';
+    } else {
+      reply = 'ተረድቻለሁ። ስለ «' + text + '» ተጨማሪ ዝርዝር ካለዎት ልንወያይ እንችላለን። ይህን ነጥብ ወደ ሪፖርቱ እንድጨምር ከፈለጉ «ወደ ሪፖርቱ ጨምር» ይበሉኝ።';
+    }
+    setTimeout(() => addChatMessage('bot', reply), 200);
+  }
+
+  function commandAddLastChatToReport() {
+    const userMsgs = chatHistory.filter(m => m.sender === 'user' && !m.text.includes('ወደ ሪፖርቱ ጨምር'));
+    if (!userMsgs.length) {
+      return alert('እስካሁን ወደ ሪፖርቱ የሚጨመር የውይይት ነጥብ የለም።');
+    }
+    const last = userMsgs[userMsgs.length - 1].text;
+    appendToReportFindings(last, 'ከውይይት (ካሳሁን)');
+  }
+
+  function clearChat() {
+    chatHistory = [];
+    document.getElementById('chatBox').innerHTML = '';
+    initChat();
+  }
+
+  // --- EXTRACTOR ---
+  function readUploadedFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { document.getElementById('docText').value = reader.result || ''; };
+    reader.readAsText(file);
+  }
+
+  function detectSector(text) {
+    const lower = (text || '').toLowerCase();
+    for (const s of SECTORS) {
+      if (s.keys.some(k => lower.includes(k.toLowerCase()))) return s.id;
+    }
+    return 'finance';
+  }
+
+  function extractDoc() {
+    const text = document.getElementById('docText').value.trim();
+    const url = document.getElementById('docUrl').value.trim();
+    if (!text) return alert('እባክህ መጀመሪያ የሰነድ ጽሁፍ አስገባ ወይም ፋይል ጫን።');
+    const dates = text.match(/\b\d{4}[-\/]\d{1,2}[-\/]\d{1,2}\b|\b\d{1,2}[-\/]\d{1,2}[-\/]\d{4}\b/g) || [];
+    const refs = text.match(/\b(?:RV|PO|INV|NO|PV)[-#]?\s?\d+\b/gi) || [];
+    const amounts = text.match(/\b\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?\s?(?:ብር|ETB|Birr)?\b/g) || [];
+    const sector = detectSector(text);
+
+    lastExtracted = {
+      sector,
+      date: dates[0] || new Date().toISOString().slice(0, 10),
+      ref: refs[0] || '',
+      amount: amounts[0] || '',
+      detail: text.slice(0, 500) + (url ? '\nምንጭ፡ ' + url : '')
+    };
+
+    const box = document.getElementById('extractResult');
+    box.classList.remove('hidden');
+    box.textContent =
+      'የተለየ ዘርፍ፡ ' + getSectorName(sector) + '\n' +
+      'ቀን፡ ' + lastExtracted.date + '\n' +
+      'የሰነድ/ደረሰኝ ቁጥር፡ ' + (lastExtracted.ref || 'አልተገኘም') + '\n' +
+      'የገንዘብ መጠን፡ ' + (lastExtracted.amount || 'አልተገኘም') + '\n' +
+      'ምንጭ፡ ' + (url || 'የተጫነ/የተለጠፈ ሰነድ');
+  }
+
+  function routeToFinding() {
+    if (!lastExtracted) extractDoc();
+    if (!lastExtracted) return;
+    currentSector = lastExtracted.sector;
+    document.getElementById('fDate').value = lastExtracted.date;
+    document.getElementById('fRef').value = lastExtracted.ref;
+    document.getElementById('fAmount').value = lastExtracted.amount;
+    document.getElementById('fDetail').value = lastExtracted.detail;
+    renderSectorSubtabs();
+    showTab('sectors', document.getElementById('t_sectors'));
+  }
+
+  // --- SECTOR FINDINGS ---
+  function addFinding() {
+    const title = document.getElementById('fTitle').value.trim();
+    const detail = document.getElementById('fDetail').value.trim();
+    if (!title && !detail) return alert('እባክህ የግኝቱን ርዕስ ወይም ዝርዝር አስገባ።');
+
+    const response = document.getElementById('fResponse').value.trim();
+    const attachInput = document.getElementById('fAttach');
+    const attachmentName = attachInput.files[0] ? attachInput.files[0].name : '';
+    const status = (response || attachmentName) ? 'closed' : 'open';
+
+    state.findings.unshift({
+      id: Date.now().toString(),
+      sector: currentSector,
+      title: title || 'ያልተሰየመ ግኝት',
+      date: document.getElementById('fDate').value || new Date().toISOString().slice(0, 10),
+      ref: document.getElementById('fRef').value.trim(),
+      amount: document.getElementById('fAmount').value.trim(),
+      detail,
+      response,
+      attachmentName,
+      status
+    });
+
+    ['fTitle','fRef','fAmount','fDetail','fResponse'].forEach(id => document.getElementById(id).value = '');
+    attachInput.value = '';
+    saveState();
+    renderSectorFindings();
+  }
+
+  function respondToFinding(id) {
+    const item = state.findings.find(f => f.id === id);
+    if (!item) return;
+    const ans = prompt('የኦዲት ተደራጊ ምላሽ (ወይም የደብዳቤ ማጣቀሻ) ያስገቡ፦', item.response || '');
+    if (ans === null) return;
+    item.response = ans.trim();
+    item.status = (item.response || item.attachmentName) ? 'closed' : 'open';
+    saveState();
+    renderSectorFindings();
+  }
+
+  function deleteFinding(id) {
+    if (!confirm('ይህ ግኝት ይሰረዝ?')) return;
+    state.findings = state.findings.filter(f => f.id !== id);
+    saveState();
+    renderSectorFindings();
+  }
+
+  function renderSectorFindings() {
+    const list = document.getElementById('sectorFindingsList');
+    const items = state.findings.filter(f => f.sector === currentSector);
+    if (!items.length) {
+      list.innerHTML = '<p class="muted">በዚህ ዘርፍ የተመዘገበ ግኝት የለም።</p>';
+      return;
+    }
+    list.innerHTML = items.map(f =>
+      '<div class="finding-item ' + f.status + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<strong>' + escapeHtml(f.title) + '</strong>' +
+          '<span class="badge ' + (f.status === 'closed' ? 'badge-closed' : 'badge-open') + '">' +
+            (f.status === 'closed' ? 'ተዘግቷል (ምላሽ ተሰጥቷል)' : 'ክፍት (ምላሽ ይጠበቃል)') +
+          '</span>' +
+        '</div>' +
+        '<div class="muted" style="margin:4px 0;">' +
+          'ቀን፡ ' + escapeHtml(f.date) + ' | ሰነድ፡ ' + escapeHtml(f.ref || '-') + ' | መጠን፡ ' + escapeHtml(f.amount || '-') +
+        '</div>' +
+        '<div>' + escapeHtml(f.detail) + '</div>' +
+        (f.response ? '<div style="margin-top:6px;"><strong>ምላሽ፡</strong> ' + escapeHtml(f.response) + '</div>' : '') +
+        (f.attachmentName ? '<div class="muted"><strong>አባሪ ሰነድ፡</strong> ' + escapeHtml(f.attachmentName) + '</div>' : '') +
+        '<div style="margin-top:6px;">' +
+          '<button class="btn btn-outline" onclick="respondToFinding(\'' + f.id + '\')">ምላሽ አስገባ / አርትዕ</button>' +
+          '<button class="btn btn-danger" onclick="deleteFinding(\'' + f.id + '\')">ሰርዝ</button>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  // --- REPORT GENERATOR ---
+  function buildReportText() {
+    const title = document.getElementById('rTitle').value.trim() || 'የውስጥ ክዋኔ ኦዲት ሪፖርት';
+    const sector = getSectorName(document.getElementById('rSector').value);
+    const period = document.getElementById('rPeriod').value.trim() || '-';
+    const opinion = document.getElementById('rOpinion').value;
+    return [
+      'ራያ ዩኒቨርሲቲ — የውስጥ ክዋኔ ኦዲት',
+      'አዘጋጅ፡ ካሳሁን ዘላለም ቦጋሌ (የውስጥ ክዋኔ ኦዲት ከፍተኛ ባለሞያ)',
+      '--------------------------------------------------',
+      'ርዕስ፡ ' + title,
+      'የስራ ዘርፍ፡ ' + sector,
+      'የኦዲት ጊዜ፡ ' + period,
+      '',
+      '1. መግቢያ',
+      document.getElementById('rIntro').value.trim() || '-',
+      '',
+      '2. የኦዲት ዓላማ',
+      document.getElementById('rObjective').value.trim() || '-',
+      '',
+      '3. የተጠቀምንበት ሰነድ',
+      document.getElementById('rDocs').value.trim() || '-',
+      '',
+      '4. የኦዲት ዘዴና ሳምፕል',
+      document.getElementById('rMethod').value.trim() || '-',
+      '',
+      '5. ግኝቶች',
+      document.getElementById('rFindings').value.trim() || '-',
+      '',
+      '6. የኦዲት ተደራጊ ምላሽ',
+      document.getElementById('rResponse').value.trim() || 'ምላሽ ይጠበቃል',
+      '',
+      '7. የኦዲተር አስተያየት (Opinion)',
+      opinion
+    ].join('\n');
+  }
+
+  function generateReport() {
+    const out = document.getElementById('reportOutput');
+    out.classList.remove('hidden');
+    out.textContent = buildReportText();
+  }
+
+  function saveReportToVault() {
+    const content = buildReportText();
+    const title = document.getElementById('rTitle').value.trim() || 'የውስጥ ክዋኔ ኦዲት ሪፖርት';
+    const sector = document.getElementById('rSector').value;
+    state.reports.unshift({
+      id: Date.now().toString(),
+      title,
+      sector,
+      date: new Date().toISOString().slice(0, 10),
+      content,
+      revisions: []
+    });
+    saveState();
+    alert('ሪፖርቱ በማስቀመጫ ውስጥ ተቀምጧል።');
+  }
+
+  function copyReport() {
+    const txt = buildReportText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => alert('ሪፖርቱ ኮፒ ተደርጓል።')).catch(() => alert('እባክህ ጽሁፉን ምረጥና Ctrl+C ተጫን።'));
+    } else {
+      alert('እባክህ ጽሁፉን ምረጥና Ctrl+C ተጫን።');
+    }
+  }
+
+  // --- VAULT ---
+  function editVaultReport(id) {
+    const r = state.reports.find(x => x.id === id);
+    if (!r) return;
+    const updated = prompt('የሪፖርቱን ይዘት ያስተካክሉ (ማሻሻያው በታሪክ ይመዘገባል)፦', r.content);
+    if (updated === null || updated === r.content) return;
+    r.revisions.push({ at: new Date().toISOString(), previous: r.content });
+    r.content = updated;
+    saveState();
+    renderVault();
+  }
+
+  function deleteVaultReport(id) {
+    if (!confirm('ይህ ሪፖርት ይሰረዝ?')) return;
+    state.reports = state.reports.filter(x => x.id !== id);
+    saveState();
+    renderVault();
+  }
+
+  function renderVault() {
+    const q = (document.getElementById('searchVault').value || '').toLowerCase();
+    const sec = document.getElementById('filterVaultSector').value;
+    const list = document.getElementById('vaultList');
+    const items = state.reports.filter(r =>
+      (sec === 'ALL' || r.sector === sec) &&
+      (r.title.toLowerCase().includes(q) || r.content.toLowerCase().includes(q))
+    );
+    if (!items.length) {
+      list.innerHTML = '<p class="muted">ምንም የተቀመጠ ሪፖርት አልተገኘም።</p>';
+      return;
+    }
+    list.innerHTML = items.map(r =>
+      '<div class="report-item">' +
+        '<strong>' + escapeHtml(r.title) + '</strong>' +
+        '<div class="muted">' + getSectorName(r.sector) + ' | ' + escapeHtml(r.date) + ' | ማሻሻያዎች፡ ' + r.revisions.length + '</div>' +
+        '<div class="report-preview" style="margin-top:8px;">' + escapeHtml(r.content) + '</div>' +
+        '<button class="btn btn-outline" onclick="editVaultReport(\'' + r.id + '\')">አርትዕ / ማስተካከያ</button>' +
+        '<button class="btn btn-danger" onclick="deleteVaultReport(\'' + r.id + '\')">ሰርዝ</button>' +
+      '</div>'
+    ).join('');
+  }
+
+  // --- BACKUP & STATS ---
+  function updateStats() {
+    const total = state.findings.length;
+    const open = state.findings.filter(f => f.status === 'open').length;
+    document.getElementById('stTotal').textContent = total;
+    document.getElementById('stOpen').textContent = open;
+    document.getElementById('stClosed').textContent = total - open;
+    document.getElementById('stReports').textContent = state.reports.length;
+  }
+
+  function exportCSV() {
+    const rows = [['ዘርፍ','ርዕስ','ቀን','ሰነድ','መጠን','ሁኔታ','ምላሽ']];
+    state.findings.forEach(f => {
+      rows.push([getSectorName(f.sector), f.title, f.date, f.ref, f.amount, f.status, f.response]);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+    downloadBlob(csv, 'raya-audit-followup-v9.csv', 'text/csv;charset=utf-8');
+  }
+
+  function exportJSON() {
+    const name = 'kasahun-audit-v9-' + new Date().toISOString().slice(0,10) + '.json';
+    downloadBlob(JSON.stringify(state, null, 2), name, 'application/json');
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed.findings && parsed.reports) {
+          state = parsed;
+          saveState();
+          renderSectorFindings();
+          renderVault();
+          alert('ምትኬው በተሳካ ሁኔታ ተመልሷል።');
+        }
+      } catch (err) {
+        alert('የJSON ፋይሉ ትክክል አይደለም።');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearAllData() {
+    if (!confirm('ሁሉንም ግኝቶችና ሪፖርቶች መሰረዝ እርግጠኛ ነህ?')) return;
+    state = { findings: [], reports: [] };
+    saveState();
+    renderSectorFindings();
+    renderVault();
+  }
+
+  function downloadBlob(content, filename, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = filename;
+    a.click();
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  setLang(currentLang);
+  updateStats();
+  initChat();
+  initLiveFeed();
+</script>
+</body>
+</html>
